@@ -38,7 +38,7 @@ async function checkGitHubAuth(env) {
           Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
-          "User-Agent": "tra-tdx-cloudflare-cron/1.1",
+          "User-Agent": "tra-tdx-cloudflare-cron/1.2",
         },
       }
     );
@@ -91,7 +91,7 @@ async function dispatchGitHubWorkflow(env, sourceLabel = "cloudflare-cron") {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "tra-tdx-cloudflare-cron/1.1",
+        "User-Agent": "tra-tdx-cloudflare-cron/1.2",
         "Content-Type": "application/json",
       },
       body: payload,
