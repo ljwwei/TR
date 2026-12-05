@@ -1,9 +1,10 @@
 /**
  * Cloudflare Worker — 台鐵 TDX 採集準點排程觸發器（強化診斷與尖峰 15 分鐘排程版）
  *
- * 排程（定義於 wrangler.toml）：
- * - 台灣 05:00–23:59（UTC 21:00–15:59）：每 15 分鐘準點觸發（貼合 TDX 10–15 分鐘看板視窗）
- * - 台灣 00:00–04:59（UTC 16:00–20:59）：每 30 分鐘準點觸發（涵蓋深夜末班車與跨日列車）
+ * 排程（定義於 wrangler.toml，每日 69 次、31 天約 2.50 點不觸頂）：
+ * - 台灣 06:00–19:45（UTC 22:00–11:45）：每 15 分鐘準點觸發（全天通勤與日間尖峰）
+ * - 台灣 20:00–00:30、04:30–05:30（UTC 12:00–16:30、20:30–21:30）：每 30 分鐘準點觸發
+ * - 台灣 01:00–04:00 臺鐵夜間養護無班次時段自動休眠
  *
  * 端點：
  * - GET /                健康檢查與 GitHub Token 驗證狀態（唯讀）
@@ -215,10 +216,10 @@ export default {
     return Response.json({
       ok: true,
       service: "tra-tdx-cloudflare-cron",
-      version: "1.1",
+      version: "1.2",
       target: `${owner}/${repo}/${workflowFile}`,
-      schedules_utc: ["0,15,30,45 0-15,21-23 * * *", "0,30 16-20 * * *"],
-      schedules_taipei: "05:00-23:45 每15分鐘；00:00-04:30 每30分鐘",
+      schedules_utc: ["0,15,30,45 0-11,22-23 * * *", "0,30 12-16,21 * * *", "30 20 * * *"],
+      schedules_taipei: "06:00-19:45 每15分鐘；20:00-00:30 與 04:30-05:30 每30分鐘（01:00-04:00 夜間停駛休眠）",
       github_pat_configured: Boolean(token),
       token_type: detectTokenType(token),
       github_auth_check: authCheck,

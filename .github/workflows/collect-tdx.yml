@@ -2,9 +2,9 @@ name: Collect TDX TRA Punctuality Data
 
 on:
   schedule:
-    # 備援排程：每 2 小時作為保險（平時由 Cloudflare Worker 每 30 分鐘準時透過 workflow_dispatch 觸發；
-    # 若 20 分鐘內 Cloudflare 已採集過，腳本會自動略過，完全不重複消耗 TDX 點數）
-    - cron: "15 */2 * * *"
+    # 備援排程：營運時段（台灣 06:20–22:20）每 2 小時作為保險；
+    # 若 35 分鐘內 Cloudflare 已採集過，腳本會自動略過，完全不重複消耗 TDX 點數
+    - cron: "20 0,2,4,6,8,10,12,14,22 * * *"
   workflow_dispatch:
     inputs:
       scope:
@@ -33,6 +33,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       deploy: ${{ steps.commit.outputs.deploy }}
     steps:
@@ -83,7 +84,7 @@ jobs:
             else
               echo "deploy=false" >> "$GITHUB_OUTPUT"
             fi
-            git commit -m "chore(data): update TDX TRA snapshot $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "chore(data): update TDX TRA snapshot $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
             git push origin tdx-data
           else
             echo "No data changes detected."
