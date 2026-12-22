@@ -79,11 +79,35 @@ export function renderTaiwanMap(stationRows, standard, onStationClick, mapRoam =
   const validRows = stationRows.filter((s) => Number.isFinite(s.lon) && Number.isFinite(s.lat));
   const maxTotal = Math.max(1, ...validRows.map((s) => s.total));
 
+  const LABEL_LAYOUT_BY_ID = {
+    "0900": { position: "top", offset: [0, -2] }, // 基隆
+    "1000": { position: "right", offset: [2, -6] }, // 臺北
+    "1020": { position: "bottom", offset: [2, 2] }, // 板橋
+    "1080": { position: "left", offset: [-2, -2] }, // 桃園
+    "1180": { position: "right", offset: [2, -6] }, // 竹北
+    "1210": { position: "left", offset: [-2, 4] }, // 新竹
+    "3160": { position: "left", offset: [-2, 0] }, // 苗栗
+    "3300": { position: "right", offset: [2, -2] }, // 臺中
+    "3360": { position: "left", offset: [-2, 2] }, // 彰化
+    "3432": { position: "right", offset: [2, 0] }, // 濁水
+    "3470": { position: "left", offset: [-2, 0] }, // 斗六
+    "4060": { position: "right", offset: [2, -4] }, // 民雄
+    "4080": { position: "left", offset: [-2, 4] }, // 嘉義
+    "4220": { position: "left", offset: [-2, 0] }, // 臺南
+    "4400": { position: "left", offset: [-2, 2] }, // 高雄
+    "5000": { position: "right", offset: [2, 2] }, // 屏東
+    "6000": { position: "right", offset: [2, 0] }, // 臺東
+    "7000": { position: "right", offset: [2, 0] }, // 花蓮
+    "7190": { position: "right", offset: [2, 0] }, // 宜蘭
+  };
+
   const scatterData = validRows.map((s) => {
     const rate = standard === "strict" ? s.rate0 : s.rate5;
     const baseSize = mobile ? (s.isMajor ? 9 : 6) : (s.isMajor ? 11 : 7);
     const scaleSize = mobile ? (s.isMajor ? 10 : 7) : (s.isMajor ? 14 : 9);
     const size = baseSize + Math.sqrt(s.total / maxTotal) * scaleSize;
+    const customLabel = LABEL_LAYOUT_BY_ID[s.id];
+    const fallbackPos = s.lon > 121.35 && s.lat < 24.9 ? "right" : s.lat > 25.06 ? "top" : "left";
     return {
       name: s.name,
       stationId: s.id,
@@ -99,12 +123,13 @@ export function renderTaiwanMap(stationRows, standard, onStationClick, mapRoam =
       label: {
         show: s.isMajor && validRows.length <= 25 && (!mobile || ["1000", "3300", "4220", "4400", "7000", "6000", "7190", "1210", "4080"].includes(s.id)),
         formatter: s.name,
-        position: s.lon > 121.35 && s.lat < 24.9 ? "right" : s.lat > 25.06 ? "top" : "left",
-        distance: mobile ? 4 : 6,
+        position: customLabel?.position || fallbackPos,
+        offset: customLabel?.offset || [0, 0],
+        distance: mobile ? 4 : 5,
         color: tc.text,
         fontSize: mobile ? 10 : 11,
         fontWeight: 600,
-        backgroundColor: tc.dark ? "rgba(16, 27, 46, 0.78)" : "rgba(255, 255, 255, 0.84)",
+        backgroundColor: tc.dark ? "rgba(16, 27, 46, 0.82)" : "rgba(255, 255, 255, 0.88)",
         padding: [2, 4],
         borderRadius: 4,
       },
@@ -174,6 +199,7 @@ export function renderTaiwanMap(stationRows, standard, onStationClick, mapRoam =
           type: "scatter",
           coordinateSystem: "geo",
           zlevel: 2,
+          labelLayout: { hideOverlap: true },
           data: scatterData,
           emphasis: {
             scale: 1.35,
@@ -243,10 +269,10 @@ export function renderTrendChart(trend, granularity, standard, onDrillPeriod) {
       },
       legend: {
         top: 0,
-        right: mobile ? "center" : 8,
+        left: "center",
         textStyle: { color: tc.muted, fontSize: mobile ? 11 : 12 },
       },
-      grid: { left: mobile ? 42 : 54, right: mobile ? 36 : 56, top: mobile ? 42 : 40, bottom: 28 },
+      grid: { left: mobile ? 42 : 54, right: mobile ? 36 : 56, top: mobile ? 50 : 52, bottom: 28 },
       xAxis: {
         type: "category",
         data: labels,
@@ -257,6 +283,7 @@ export function renderTrendChart(trend, granularity, standard, onDrillPeriod) {
         {
           type: "value",
           name: mobile ? "%" : "準點率 (%)",
+          nameGap: 10,
           min: minRate,
           max: 100,
           nameTextStyle: { color: tc.muted, fontSize: 11 },
@@ -266,6 +293,7 @@ export function renderTrendChart(trend, granularity, standard, onDrillPeriod) {
         {
           type: "value",
           name: mobile ? "分" : "平均誤點 (分)",
+          nameGap: 10,
           min: 0,
           nameTextStyle: { color: tc.muted, fontSize: 11 },
           axisLabel: { color: tc.muted, fontSize: mobile ? 10 : 11, formatter: "{value}分" },
@@ -415,8 +443,8 @@ export function renderTrainTypesChart(trainTypesObj, standard) {
           `;
         },
       },
-      legend: { top: 0, right: mobile ? "center" : 6, textStyle: { color: tc.muted, fontSize: mobile ? 11 : 12 } },
-      grid: { left: mobile ? 40 : 48, right: mobile ? 36 : 48, top: 36, bottom: mobile ? 54 : 42 },
+      legend: { top: 0, left: "center", textStyle: { color: tc.muted, fontSize: mobile ? 11 : 12 } },
+      grid: { left: mobile ? 40 : 48, right: mobile ? 36 : 48, top: 38, bottom: mobile ? 54 : 42 },
       xAxis: {
         type: "category",
         data: entries.map((e) => e.name),
@@ -442,6 +470,7 @@ export function renderTrainTypesChart(trainTypesObj, standard) {
         {
           name: "準點率(%)",
           type: "bar",
+          z: 2,
           barMaxWidth: mobile ? 20 : 26,
           itemStyle: {
             borderRadius: [6, 6, 0, 0],
@@ -453,10 +482,16 @@ export function renderTrainTypesChart(trainTypesObj, standard) {
           name: "平均誤點(分)",
           type: "line",
           yAxisIndex: 1,
+          z: 5,
           smooth: true,
-          symbolSize: 7,
+          symbol: "circle",
+          symbolSize: 8,
           lineStyle: { color: "#F59E0B", width: 2.5 },
-          itemStyle: { color: "#F59E0B" },
+          itemStyle: {
+            color: "#F59E0B",
+            borderColor: tc.dark ? "#101B2E" : "#FFFFFF",
+            borderWidth: 1.5,
+          },
           data: entries.map((e) => e.avg),
         },
       ],
@@ -488,8 +523,9 @@ export function renderHeatmapChart(regionHourMatrix) {
     const arr = regionHourMatrix?.[reg] || [];
     hours.forEach((hr, xIdx) => {
       const cell = arr[hr] || [0, 0];
-      const avg = cell[0] > 0 ? Number((cell[1] / cell[0]).toFixed(1)) : 0;
-      if (avg > maxAvg) maxAvg = avg;
+      const hasData = cell[0] > 0;
+      const avg = hasData ? Number((cell[1] / cell[0]).toFixed(1)) : "-";
+      if (hasData && avg > maxAvg) maxAvg = avg;
       data.push([xIdx, yIdx, avg, cell[0]]);
     });
   });
@@ -505,7 +541,7 @@ export function renderHeatmapChart(regionHourMatrix) {
         formatter: (p) => {
           const [xIdx, yIdx, avg, cnt] = p.data;
           if (!cnt) return `<strong>${REGION_ORDER[yIdx]}幹線・${String(hours[xIdx]).padStart(2, "0")}:00</strong><br/>尚無觀測班次`;
-          return `<strong>${REGION_ORDER[yIdx]}幹線・${String(hours[xIdx]).padStart(2, "0")}:00</strong><br/>平均誤點：<strong>${avg.toFixed(1)} 分</strong><br/>統計班次：${fmtNum(cnt)} 班`;
+          return `<strong>${REGION_ORDER[yIdx]}幹線・${String(hours[xIdx]).padStart(2, "0")}:00</strong><br/>平均誤點：<strong>${Number(avg).toFixed(1)} 分</strong><br/>統計班次：${fmtNum(cnt)} 班`;
         },
       },
       grid: { left: mobile ? 42 : 54, right: mobile ? 8 : 16, top: 12, bottom: 52 },
@@ -522,6 +558,7 @@ export function renderHeatmapChart(regionHourMatrix) {
         axisLabel: { color: tc.text, fontWeight: 600, fontSize: mobile ? 11 : 12 },
       },
       visualMap: {
+        dimension: 2,
         min: 0,
         max: Math.max(5, Math.ceil(maxAvg)),
         calculable: false,
@@ -547,7 +584,7 @@ export function renderHeatmapChart(regionHourMatrix) {
             show: !mobile,
             fontSize: 10,
             color: tc.dark ? "#F8FAFC" : "#0F172A",
-            formatter: (p) => (p.data[3] > 0 ? p.data[2].toFixed(1) : ""),
+            formatter: (p) => (p.data[3] > 0 ? Number(p.data[2]).toFixed(1) : ""),
           },
           emphasis: {
             itemStyle: { shadowBlur: 8, shadowColor: "rgba(0,0,0,0.35)" },
